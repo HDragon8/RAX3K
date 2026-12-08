@@ -42,6 +42,13 @@ jobs:
     - name: Checkout
       uses: actions/checkout@v6
 
+# ==========增加swap，放在编译前==========
+    - name: Setup swap space
+      if: runner.os == 'Linux'
+      uses: pierotofy/set-swap-space@master
+      with:
+        swap-size-gb: 4
+
     - name: Show system info
       run: |
           echo -e "Total CPU cores\t: $(nproc)"
