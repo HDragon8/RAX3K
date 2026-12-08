@@ -10,7 +10,7 @@
 # See /LICENSE for more information.
 #
 
-name: Build immortalwrt24.10-6.6 RAX3KM Latest Passwall
+name: Build immortalwrt25.12 RAX3KM Latest Passwall
 
 on:
   repository_dispatch:
@@ -126,7 +126,13 @@ jobs:
         rm -rf feeds/luci/applications/luci-app-passwall2
         #git clone https://github.com/Openwrt-Passwall/openwrt-passwall package/passwall-luci
         #git clone https://github.com/Openwrt-Passwall/openwrt-passwall2 package/passwall-luci2
-          
+
+    - name: Update and Install feeds again
+      run: |
+        cd openwrt
+        ./scripts/feeds update -a
+        ./scripts/feeds install -a
+
     - name: Load custom configuration
       run: |
         # [ -e files ] && mv files openwrt/files
