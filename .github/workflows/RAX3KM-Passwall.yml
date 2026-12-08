@@ -17,14 +17,14 @@ on:
   workflow_dispatch:
 
 env:
-  REPO_URL: https://github.com/Yuzhii0718/immortalwrt-mt798x-6.6-padavanonly
-  REPO_BRANCH: openwrt-24.10-6.6
+  REPO_URL: https://github.com/chasey-dev/immortalwrt-mt798x-rebase
+  REPO_BRANCH: 25.12
   FEEDS_CONF: feeds.conf.default
   CONFIG_FILE: pw.config
   DIY_P1_SH: diy1.sh
   DIY_P2_SH: diy2-pw.sh
   DIY_P3_SH: diy3_build_date.sh
-  RELEASE_FILE: 2410-6.6-pw-release.txt  
+  RELEASE_FILE: pw-release.txt
   UPLOAD_BIN_DIR: false
   UPLOAD_FIRMWARE: true
   UPLOAD_RELEASE: true
@@ -109,7 +109,8 @@ jobs:
          cd openwrt
          ./scripts/feeds update -a
          rm -rf feeds/packages/lang/golang
-         git clone https://github.com/sbwml/packages_lang_golang -b 26.x feeds/packages/lang/golang
+         git clone https://github.com/sbwml/packages_lang_golang -b 27.x feeds/packages/lang/golang
+         git clone -b OP24 https://github.com/Hdragon112/A-default-settings package/A-default-settings
 
     - name: Install feeds
       run: |
@@ -118,11 +119,13 @@ jobs:
         
         # 移除 openwrt feeds 自带的核心库
         rm -rf feeds/packages/net/{xray-core,v2ray-geodata,sing-box,chinadns-ng,dns2socks,hysteria,ipt2socks,microsocks,naiveproxy,shadowsocks-rust,shadowsocksr-libev,simple-obfs,tcping,v2ray-plugin,xray-plugin,geoview,shadow-tls}
-        git clone https://github.com/Openwrt-Passwall/openwrt-passwall-packages package/passwall-packages
+        #git clone https://github.com/Openwrt-Passwall/openwrt-passwall-packages package/passwall-packages
 
         # 移除 openwrt feeds 过时的luci版本
         rm -rf feeds/luci/applications/luci-app-passwall
-        git clone https://github.com/Openwrt-Passwall/openwrt-passwall package/passwall-luci
+        rm -rf feeds/luci/applications/luci-app-passwall2
+        #git clone https://github.com/Openwrt-Passwall/openwrt-passwall package/passwall-luci
+        #git clone https://github.com/Openwrt-Passwall/openwrt-passwall2 package/passwall-luci2
           
     - name: Load custom configuration
       run: |

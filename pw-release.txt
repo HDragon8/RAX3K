@@ -1,0 +1,5 @@
+源码:https://github.com/padavanonly/immortalwrt-mt798x-6.6
+https://github.com/chasey-dev/immortalwrt-mt798x-rebase
+
+RAX3000m immortalwrt25.12（6.12内核+闭源MTK驱动）passwall2版。
+默认IP地址：192.168.6.1
