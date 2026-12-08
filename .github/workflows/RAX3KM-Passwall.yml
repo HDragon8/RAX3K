@@ -32,7 +32,11 @@ env:
 
 jobs:
   build:
-    runs-on: ubuntu-22.04
+    runs-on: ubuntu-24.04
+    permissions:
+      actions: write
+      contents: write
+      attestations: write
 
     steps:
     - name: Checkout
@@ -191,7 +195,7 @@ jobs:
         echo "status=success" >> $GITHUB_OUTPUT
     
     - name: Upload firmware to release
-      uses: softprops/action-gh-release@v2
+      uses: softprops/action-gh-release@v3
       if: steps.tag.outputs.status == 'success' && !cancelled()
       env:
         GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -207,10 +211,18 @@ jobs:
         keep_minimum_runs: 2
 
     - name: Remove old Releases
-      uses: dev-drprasad/delete-older-releases@master
       if: env.UPLOAD_RELEASE == 'true' && !cancelled()
-      with:
-        keep_latest: 12
-        delete_tags: true
       env:
-        GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      run: |
+        set -euo pipefail
+        REPO="${{ github.repository }}"
+        KEEP=10
+        i=0
+        while IFS= read -r tag; do
+          if [ "$i" -ge "$KEEP" ]; then
+            echo "Deleting release (and tag): $tag"
+            gh release delete "$tag" --yes --cleanup-tag -R "$REPO" || true
+          fi
+          i=$((i + 1))
+        done < <(gh api "repos/${REPO}/releases" --paginate --jq '.[] | .tag_name')
