@@ -10,23 +10,21 @@
 # See /LICENSE for more information.
 #
 
-name: Build immortalwrt24.10-6.6 AP RAX3K
+name: Build immortalwrt-25.12 AP RAX3KM
 
 on:
   repository_dispatch:
   workflow_dispatch:
 
 env:
-  REPO_URL: https://github.com/padavanonly/immortalwrt-mt798x-6.6
-#  REPO_URL: https://github.com/Yuzhii0718/immortalwrt-mt798x-6.6-padavanonly
-  REPO_BRANCH: openwrt-24.10-6.6
+  REPO_URL: https://github.com/chasey-dev/immortalwrt-mt798x-rebase
+  REPO_BRANCH: 25.12
   FEEDS_CONF: feeds.conf.default
   CONFIG_FILE: AP-pad.config
-#  CONFIG_FILE: AP.config
   DIY_P1_SH: diy1.sh
   DIY_P2_SH: diy2-ap.sh
   DIY_P3_SH: diy3_build_date.sh
-  RELEASE_FILE: 2410-6.6-ap-release.txt
+  RELEASE_FILE: ap-release.txt
   UPLOAD_BIN_DIR: false
   UPLOAD_FIRMWARE: true
   UPLOAD_RELEASE: true
@@ -35,10 +33,21 @@ env:
 jobs:
   build:
     runs-on: ubuntu-22.04
+    permissions:
+      actions: write
+      contents: write
+      attestations: write
 
     steps:
     - name: Checkout
       uses: actions/checkout@v6
+
+# ==========增加swap，放在编译前==========
+    - name: Setup swap space
+      if: runner.os == 'Linux'
+      uses: pierotofy/set-swap-space@master
+      with:
+        swap-size-gb: 4
 
     - name: Show system info
       run: |
@@ -60,20 +69,6 @@ jobs:
         sudo sed -i '/NVM_DIR/d;/skel/d' /root/{.bashrc,.profile}
         rm -rf ~/{.cargo,.dotnet,.rustup}
         df -Th
-
-    #- name: Initialization environment
-    #  env:
-    #    DEBIAN_FRONTEND: noninteractive
-    #  run: |
-    #    sudo rm -rf /etc/apt/sources.list.d/* /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL
-    #    sudo docker image prune --all --force
-    #    sudo -E apt-get -qq update
-     #   sudo -E apt-get -qq install ack antlr3 asciidoc autoconf automake autopoint binutils bison build-essential bzip2 ccache clang cmake cpio curl device-tree-compiler ecj fastjar flex gawk gettext gcc-multilib g++-multilib git gnutls-dev gperf haveged help2man intltool lib32gcc-s1 libc6-dev-i386 libelf-dev libglib2.0-dev libgmp3-dev libltdl-dev libmpc-dev libmpfr-dev libncurses-dev libpython3-dev libreadline-dev libssl-dev libtool libyaml-dev libz-dev lld llvm lrzsz mkisofs msmtp nano ninja-build p7zip p7zip-full patch pkgconf python3 python3-pip python3-ply python3-docutils python3-pyelftools qemu-utils re2c rsync scons squashfs-tools subversion swig texinfo uglifyjs upx-ucl unzip vim wget xmlto xxd zlib1g-dev zstd
-     #   sudo -E apt-get -qq autoremove --purge
-   #     sudo -E apt-get -qq clean
-   #     sudo timedatectl set-timezone "$TZ"
-   #     sudo mkdir -p /workdir
-   #     sudo chown $USER:$GROUPS /workdir
 
     - name: 编译环境
       env:
@@ -106,20 +101,22 @@ jobs:
       run: |
          cd openwrt
          ./scripts/feeds update -a
-
+         git clone -b OP24 https://github.com/Hdragon112/A-default-settings package/A-default-settings
 
     - name: Install feeds
       run: |
         cd openwrt && ./scripts/feeds install -a
 
-        # Fix a10-stock to use nand_do_upgrade
-        # sed -i '/^[[:space:]]*cmcc,a10-ubootmod|\\$/d' target/linux/mediatek/filogic/base-files/lib/upgrade/platform.sh
-        # sed -i '/^[[:space:]]*jcg,q30-pro|\\$/a\	cmcc,a10-stock|\\' target/linux/mediatek/filogic/base-files/lib/upgrade/platform.sh
 
+    - name: Update and Install feeds again
+      run: |
+        cd openwrt
+        ./scripts/feeds update -a
+        ./scripts/feeds install -a
 
     - name: Load custom configuration
       run: |
-        [ -e files ] && mv files openwrt/files
+        # [ -e files ] && mv files openwrt/files
         [ -e $CONFIG_FILE ] && mv $CONFIG_FILE openwrt/.config
         chmod +x $DIY_P2_SH
         chmod +x $DIY_P3_SH
@@ -188,7 +185,7 @@ jobs:
         echo "status=success" >> $GITHUB_OUTPUT
 
     - name: Upload firmware to release
-      uses: softprops/action-gh-release@v2
+      uses: softprops/action-gh-release@v3
       if: steps.tag.outputs.status == 'success' && !cancelled()
       env:
         GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -204,10 +201,18 @@ jobs:
         keep_minimum_runs: 2
 
     - name: Remove old Releases
-      uses: dev-drprasad/delete-older-releases@master
       if: env.UPLOAD_RELEASE == 'true' && !cancelled()
-      with:
-        keep_latest: 12
-        delete_tags: true
       env:
-        GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      run: |
+        set -euo pipefail
+        REPO="${{ github.repository }}"
+        KEEP=10
+        i=0
+        while IFS= read -r tag; do
+          if [ "$i" -ge "$KEEP" ]; then
+            echo "Deleting release (and tag): $tag"
+            gh release delete "$tag" --yes --cleanup-tag -R "$REPO" || true
+          fi
+          i=$((i + 1))
+        done < <(gh api "repos/${REPO}/releases" --paginate --jq '.[] | .tag_name')

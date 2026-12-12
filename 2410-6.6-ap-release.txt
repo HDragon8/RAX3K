@@ -1,6 +1,0 @@
-源码:https://github.com/padavanonly/immortalwrt-mt798x-6.6
-https://github.com/Yuzhii0718/immortalwrt-mt798x-6.6-padavanonly
-
-RAX3000m immortalwrt24.10（6.6内核+闭源MTK驱动）极简AP版。
-默认IP地址：192.168.10.1
-
