@@ -3,7 +3,7 @@
 # export LC_ALL=zh_CN.UTF-8
 
 # 目标文件路径
-TARGET_FILE="package/A-default-settings/files/usr/lib/lua/luci/view/admin_status/index/links.htm"
+TARGET_FILE="feeds/luci/modules/luci-mod-status/htdocs/luci-static/resources/view/status/include/10_system.js"
 
 # 日期
 FIXED_DATE=$(date +%Y-%m-%d)

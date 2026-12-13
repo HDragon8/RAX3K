@@ -94,6 +94,7 @@ jobs:
       run: |
         [ -e $FEEDS_CONF ] && mv $FEEDS_CONF openwrt/feeds.conf.default
         chmod +x $DIY_P1_SH
+        #cp -rf noodles/banner openwrt/package/base-files/files/etc/
         cd openwrt
         $GITHUB_WORKSPACE/$DIY_P1_SH
 
@@ -101,7 +102,9 @@ jobs:
       run: |
          cd openwrt
          ./scripts/feeds update -a
-         git clone -b OP24 https://github.com/Hdragon112/A-default-settings package/A-default-settings
+         rm -rf feeds/noodles/apps/autocore-arm
+         #cp -rf noodles/10_system.js feeds/luci/modules/luci-mod-status/htdocs/luci-static/resources/view/status/include/
+         #git clone -b OP24 https://github.com/Hdragon112/A-default-settings package/A-default-settings
 
     - name: Install feeds
       run: |
@@ -116,7 +119,7 @@ jobs:
 
     - name: Load custom configuration
       run: |
-        # [ -e files ] && mv files openwrt/files
+        [ -e noodles ] && mv noodles openwrt/noodles
         [ -e $CONFIG_FILE ] && mv $CONFIG_FILE openwrt/.config
         chmod +x $DIY_P2_SH
         chmod +x $DIY_P3_SH

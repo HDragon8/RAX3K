@@ -19,3 +19,4 @@
 # echo 'src-git passwall_packages https://github.com/xiaorouji/openwrt-passwall-packages' >>feeds.conf.default
 #echo 'src-git noodles https://github.com/Hdragon112/noodles-ARM;OP24' >>feeds.conf.default
 echo 'src-git noodles https://github.com/HDragon8/OpenWrt-Add;OP25' >>feeds.conf.default
+
