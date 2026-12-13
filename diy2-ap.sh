@@ -29,7 +29,7 @@ sed -i '/sed -i "\/log-facility\/d" "\/etc\/dnsmasq.conf"/i sed -i '\''/BUILD_ID
 #sed -i '2a\#maofan theme\nuci set luci.main.mediaurlbase='\''/luci-static/maofan'\''\nuci set luci.main.lang=auto\nuci commit luci\n' package/emortal/default-settings/files/99-default-settings
 
 ### 本地 LLVM 构建
-#sed -i 's/--set=llvm.download-ci-llvm=true/--set=llvm.download-ci-llvm=false/' feeds/packages/lang/rust/Makefile
+sed -i 's/--set=llvm.download-ci-llvm=true/--set=llvm.download-ci-llvm=false/' feeds/packages/lang/rust/Makefile
 
 ### 添加固件编译信息
 JS_SRC="noodles/10_system.js"
