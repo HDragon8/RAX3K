@@ -1,7 +1,7 @@
 #!/bin/bash
 export TZ=Asia/Shanghai
 
-TARGET_FILE="feeds/noodles8/apps/autocore-arm/files/generic/10_system.js"
+TARGET_FILE="feeds/luci/modules/luci-mod-status/htdocs/luci-static/resources/view/status/include/10_system.js"
 
 RESULT=$(node -e "
 const { Solar } = require('lunar-javascript');
