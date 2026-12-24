@@ -154,7 +154,9 @@ jobs:
       run: |
         chmod +x $DIY_P3_SH
         cd openwrt
-        sudo chown -R 1001:1001 /home/runner/.npm
+        NPM_DIR="/home/runner/.npm"
+        mkdir -p "$NPM_DIR"
+        sudo chown -R 1001:1001 "$NPM_DIR"
         npm install lunar-javascript
         export TZ=Asia/Shanghai
         $GITHUB_WORKSPACE/$DIY_P3_SH
