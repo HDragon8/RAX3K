@@ -27,8 +27,8 @@ const SolarTerm = ['小寒','大寒','立春','雨水','惊蛰','春分','清明
 const EmojiPre = ['❄️','🧊','🌱','💦','⚡','🌤️','🌷','🌧️','🌻','🌾','🌿','☀️','🔥','🥵','🍃','🌬️','💧','🍂','🍁','🧊','🌨️','❄️','☃️','🌙'];
 const EmojiSuf = ['⛄','❄️','🌳','💧','🐛','🕊️','🪁','🌱','☀️','🥜','🌾','🔥','🥵','🌞','🍂','🍃','🌫️','🍁','💧','🧊','🥶','⛄','❄️','❄️'];
 const tIdx = SolarTerm.indexOf(term);
-const ePre = EmojiPre[tIdx] ?? '';
-const eSuf = EmojiSuf[tIdx] ?? '';
+const ePre = EmojiPre[tIdx] != null ? EmojiPre[tIdx] : '';
+const eSuf = EmojiPre[tIdx] != null ? EmojiPre[tIdx] : '';
 const B_VALUE = ePre + term + eSuf;
 
 const C_VALUE = s.toYmd().replace(/-/g, '.');
